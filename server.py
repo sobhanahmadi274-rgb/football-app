@@ -18,12 +18,12 @@ cursor.execute('''
 conn.commit()
 
 class Member(BaseModel):
-    name: str = Field(..., min_length=3, description="اسم باید حداقل ۳ حرف باشد")
-    phone: str = Field(..., min_length=11, max_length=11, pattern=r"^09\d{9}$", description="شماره باید ۱۱ رقم و با 09 شروع شود")
+    name: str = Field(..., min_length=3)
+    phone: str = Field(..., min_length=11, max_length=11, pattern=r"^09\d{9}$")
 
 @app.get("/")
 def home():
-    return {"message": "سرور فوتبال آماده است!"}
+    return {"message": "Server is alive!"}
 
 @app.get("/members")
 def get_members():
@@ -39,22 +39,22 @@ def register_member(member: Member):
     try:
         cursor.execute("INSERT INTO members (name, phone, is_ready) VALUES (?, ?, 0)", (member.name, member.phone))
         conn.commit()
-        return {"message": f"ثبت‌نام {member.name} با موفقیت انجام شد"}
+        return {"message": "Registered successfully"}
     except sqlite3.IntegrityError:
-        return {"error": "این شماره قبلا ثبت‌نام کرده است"}
+        return {"error": "Phone already registered"}
 
 @app.post("/members/{phone}/ready")
 def set_ready(phone: str):
     cursor.execute("UPDATE members SET is_ready = 1 WHERE phone = ?", (phone,))
     conn.commit()
     if cursor.rowcount > 0:
-        return {"message": "آمادگی شما ثبت شد!"}
-    return {"error": "شماره شما در سیستم نیست. ابتدا ثبت‌نام کنید"}
+        return {"message": "Marked as ready"}
+    return {"error": "Phone not found"}
 
 @app.post("/members/{phone}/unready")
 def set_unready(phone: str):
     cursor.execute("UPDATE members SET is_ready = 0 WHERE phone = ?", (phone,))
     conn.commit()
     if cursor.rowcount > 0:
-        return {"message": "شما از لیست خارج شدید"}
-    return {"error": "شماره شما در سیستم نیست"}
+        return {"message": "Marked as unready"}
+    return {"error": "Phone not found"}
