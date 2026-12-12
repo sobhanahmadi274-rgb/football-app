@@ -4,11 +4,9 @@ import sqlite3
 
 app = FastAPI()
 
-# اتصال به دیتابیس
 conn = sqlite3.connect('football.db', check_same_thread=False)
 cursor = conn.cursor()
 
-# ساخت جدول اعضا
 cursor.execute('''
     CREATE TABLE IF NOT EXISTS members (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -19,12 +17,10 @@ cursor.execute('''
 ''')
 conn.commit()
 
-# ---------- قوانین ثبت‌نام ----------
 class Member(BaseModel):
     name: str = Field(..., min_length=3, description="اسم باید حداقل ۳ حرف باشد")
     phone: str = Field(..., min_length=11, max_length=11, pattern=r"^09\d{9}$", description="شماره باید ۱۱ رقم و با 09 شروع شود")
 
-# ---------- مسیرها ----------
 @app.get("/")
 def home():
     return {"message": "سرور فوتبال آماده است!"}
@@ -54,3 +50,11 @@ def set_ready(phone: str):
     if cursor.rowcount > 0:
         return {"message": "آمادگی شما ثبت شد!"}
     return {"error": "شماره شما در سیستم نیست. ابتدا ثبت‌نام کنید"}
+
+@app.post("/members/{phone}/unready")
+def set_unready(phone: str):
+    cursor.execute("UPDATE members SET is_ready = 0 WHERE phone = ?", (phone,))
+    conn.commit()
+    if cursor.rowcount > 0:
+        return {"message": "شما از لیست خارج شدید"}
+    return {"error": "شماره شما در سیستم نیست"}
