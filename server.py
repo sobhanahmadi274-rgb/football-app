@@ -31,9 +31,3 @@ def register(member: Member):
         return {"message": "Registered!"}
     except:
         return {"error": "Phone already exists"}
-
-@app.post("/members/{phone}/ready")
-def set_ready(phone: str):
-    cursor.execute("UPDATE members SET is_ready = 1 WHERE phone = ?", (phone,))
-    conn.commit()
-    return {"message": "Ready!"}
