@@ -1,49 +1,24 @@
-name: Build APK
+[app]
+title = Football App
+package.name = footballapp
+package.domain = com.sobhan
+source.dir = .
+source.include_exts = py,png,jpg,kv,atlas,json,ttf
+source.exclude_patterns = server.py,requirements.txt,Procfile,football.db,user_data.json,__pycache__,venv,.git,.github
+version = 0.1
+requirements = python3,kivy,kivymd,pillow,requests,urllib3
+orientation = portrait
+fullscreen = 0
+android.permissions = INTERNET
+android.archs = arm64-v8a, armeabi-v7a
+android.api = 33
+android.minapi = 21
+android.ndk = 25b
+android.build_tools_version = 34.0.0
+android.sdk_path = /usr/local/lib/android/sdk
+android.accept_sdk_license = True
+icon.filename = %(source.dir)s/images/icon.png
 
-on:
-  push:
-    branches: [ main ]
-  workflow_dispatch:
-
-jobs:
-  build:
-    runs-on: ubuntu-22.04
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Setup dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            build-essential git zip unzip openjdk-17-jdk \
-            autoconf automake libtool pkg-config zlib1g-dev \
-            libncurses-dev cmake libffi-dev libssl-dev
-
-      - name: Setup Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.10'
-
-      - name: Install buildozer
-        run: |
-          pip install --upgrade pip
-          pip install buildozer "cython<3.0"
-
-      - name: Pre-install stable Android SDK components
-        run: |
-          export ANDROID_SDK_ROOT="$HOME/.buildozer/android/platform/android-sdk"
-          mkdir -p "$ANDROID_SDK_ROOT"
-          yes | "$ANDROID_SDK_ROOT/tools/bin/sdkmanager" --sdk_root="$ANDROID_SDK_ROOT" --licenses || true
-          "$ANDROID_SDK_ROOT/tools/bin/sdkmanager" --sdk_root="$ANDROID_SDK_ROOT" "platform-tools" "platforms;android-33" "build-tools;34.0.0"
-
-      - name: Build APK
-        run: |
-          export ANDROID_SDK_ROOT="$HOME/.buildozer/android/platform/android-sdk"
-          export ANDROID_HOME="$HOME/.buildozer/android/platform/android-sdk"
-          buildozer -v android debug
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: football-app-apk
-          path: bin/*.apk
+[buildozer]
+log_level = 2
+warn_on_root = 1
