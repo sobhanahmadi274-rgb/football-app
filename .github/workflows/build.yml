@@ -22,6 +22,19 @@ jobs:
         with:
           python-version: '3.10'
 
+      - name: Fix sdkmanager path and install SDK
+        run: |
+          SDK_ROOT=/usr/local/lib/android/sdk
+          if [ ! -f "$SDK_ROOT/tools/bin/sdkmanager" ]; then
+            CMDLINE_BIN=$(find "$SDK_ROOT/cmdline-tools" -name sdkmanager 2>/dev/null | head -n 1)
+            if [ -n "$CMDLINE_BIN" ]; then
+              CMDLINE_DIR=$(dirname "$(dirname "$CMDLINE_BIN")")
+              sudo ln -sfn "$CMDLINE_DIR" "$SDK_ROOT/tools"
+            fi
+          fi
+          yes | "$SDK_ROOT/tools/bin/sdkmanager" --licenses || true
+          "$SDK_ROOT/tools/bin/sdkmanager" "platform-tools" "platforms;android-33" "build-tools;33.0.2" "build-tools;34.0.0"
+
       - name: Install system dependencies
         run: |
           sudo apt-get update
