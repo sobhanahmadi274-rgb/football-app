@@ -19,6 +19,14 @@ class Member(BaseModel):
     name: str
     phone: str
 
+class UpdateName(BaseModel):
+    phone: str
+    new_name: str
+
+class UpdatePhone(BaseModel):
+    old_phone: str
+    new_phone: str
+
 @app.get("/")
 def home():
     return {"status": "ok"}
@@ -56,3 +64,22 @@ def set_unready(phone: str):
     if cursor.rowcount > 0:
         return {"message": "Unready!"}
     return {"error": "Not found"}
+
+@app.post("/update_name")
+def update_name(data: UpdateName):
+    cursor.execute("UPDATE members SET name = ? WHERE phone = ?", (data.new_name, data.phone))
+    conn.commit()
+    if cursor.rowcount > 0:
+        return {"message": "Name updated!"}
+    return {"error": "User not found"}
+
+@app.post("/update_phone")
+def update_phone(data: UpdatePhone):
+    try:
+        cursor.execute("UPDATE members SET phone = ? WHERE phone = ?", (data.new_phone, data.old_phone))
+        conn.commit()
+        if cursor.rowcount > 0:
+            return {"message": "Phone updated!"}
+        return {"error": "User not found"}
+    except sqlite3.IntegrityError:
+        return {"error": "New phone already exists"}
