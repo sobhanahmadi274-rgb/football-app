@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from pydantic import BaseModel
 import sqlite3
+from datetime import datetime, timedelta
 
 app = FastAPI()
 
@@ -14,6 +15,32 @@ cursor.execute('''
     )
 ''')
 conn.commit()
+
+# جدول برای نگه داشتن تاریخ آخرین ریست
+cursor.execute('''
+    CREATE TABLE IF NOT EXISTS meta (
+        key TEXT PRIMARY KEY, value TEXT
+    )
+''')
+conn.commit()
+
+# تابع برای پیدا کردن آخرین چهارشنبه (یا ریست کردن اگه لازم بود)
+def check_weekly_reset():
+    now = datetime.now()
+    # آخرین چهارشنبه (اگر امروز چهارشنبه باشه، خود امروز)
+    days_since_wed = (now.weekday() - 2) % 7
+    last_wed = (now - timedelta(days=days_since_wed)).strftime("%Y-%m-%d")
+    
+    cursor.execute("SELECT value FROM meta WHERE key='last_reset'")
+    row = cursor.fetchone()
+    last_reset = row[0] if row else None
+    
+    if last_reset != last_wed:
+        # ریست کن
+        cursor.execute("UPDATE members SET is_ready = 0")
+        conn.commit()
+        cursor.execute("INSERT OR REPLACE INTO meta (key, value) VALUES ('last_reset', ?)", (last_wed,))
+        conn.commit()
 
 class Member(BaseModel):
     name: str
@@ -29,10 +56,12 @@ class UpdatePhone(BaseModel):
 
 @app.get("/")
 def home():
+    check_weekly_reset()
     return {"status": "ok"}
 
 @app.post("/register")
 def register(member: Member):
+    check_weekly_reset()
     try:
         cursor.execute("INSERT INTO members (name, phone, is_ready) VALUES (?, ?, 0)", (member.name, member.phone))
         conn.commit()
@@ -42,6 +71,7 @@ def register(member: Member):
 
 @app.get("/members")
 def get_members():
+    check_weekly_reset()
     cursor.execute("SELECT name, phone, is_ready FROM members")
     rows = cursor.fetchall()
     result = []
@@ -51,6 +81,7 @@ def get_members():
 
 @app.post("/members/{phone}/ready")
 def set_ready(phone: str):
+    check_weekly_reset()
     cursor.execute("UPDATE members SET is_ready = 1 WHERE phone = ?", (phone,))
     conn.commit()
     if cursor.rowcount > 0:
@@ -59,6 +90,7 @@ def set_ready(phone: str):
 
 @app.post("/members/{phone}/unready")
 def set_unready(phone: str):
+    check_weekly_reset()
     cursor.execute("UPDATE members SET is_ready = 0 WHERE phone = ?", (phone,))
     conn.commit()
     if cursor.rowcount > 0:
