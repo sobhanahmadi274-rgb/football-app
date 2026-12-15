@@ -31,3 +31,28 @@ def register(member: Member):
         return {"message": "Registered!"}
     except:
         return {"error": "Phone already exists"}
+
+@app.get("/members")
+def get_members():
+    cursor.execute("SELECT name, phone, is_ready FROM members")
+    rows = cursor.fetchall()
+    result = []
+    for row in rows:
+        result.append({"name": row[0], "phone": row[1], "is_ready": bool(row[2])})
+    return {"members": result}
+
+@app.post("/members/{phone}/ready")
+def set_ready(phone: str):
+    cursor.execute("UPDATE members SET is_ready = 1 WHERE phone = ?", (phone,))
+    conn.commit()
+    if cursor.rowcount > 0:
+        return {"message": "Ready!"}
+    return {"error": "Not found"}
+
+@app.post("/members/{phone}/unready")
+def set_unready(phone: str):
+    cursor.execute("UPDATE members SET is_ready = 0 WHERE phone = ?", (phone,))
+    conn.commit()
+    if cursor.rowcount > 0:
+        return {"message": "Unready!"}
+    return {"error": "Not found"}
