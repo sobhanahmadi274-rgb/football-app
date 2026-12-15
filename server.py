@@ -16,7 +16,6 @@ cursor.execute('''
 ''')
 conn.commit()
 
-# جدول برای نگه داشتن تاریخ آخرین ریست
 cursor.execute('''
     CREATE TABLE IF NOT EXISTS meta (
         key TEXT PRIMARY KEY, value TEXT
@@ -24,10 +23,8 @@ cursor.execute('''
 ''')
 conn.commit()
 
-# تابع برای پیدا کردن آخرین چهارشنبه (یا ریست کردن اگه لازم بود)
 def check_weekly_reset():
     now = datetime.now()
-    # آخرین چهارشنبه (اگر امروز چهارشنبه باشه، خود امروز)
     days_since_wed = (now.weekday() - 2) % 7
     last_wed = (now - timedelta(days=days_since_wed)).strftime("%Y-%m-%d")
     
@@ -36,7 +33,6 @@ def check_weekly_reset():
     last_reset = row[0] if row else None
     
     if last_reset != last_wed:
-        # ریست کن
         cursor.execute("UPDATE members SET is_ready = 0")
         conn.commit()
         cursor.execute("INSERT OR REPLACE INTO meta (key, value) VALUES ('last_reset', ?)", (last_wed,))
@@ -115,3 +111,9 @@ def update_phone(data: UpdatePhone):
         return {"error": "User not found"}
     except sqlite3.IntegrityError:
         return {"error": "New phone already exists"}
+
+@app.get("/clear_all")
+def clear_all():
+    cursor.execute("DELETE FROM members")
+    conn.commit()
+    return {"message": "All members deleted"}
