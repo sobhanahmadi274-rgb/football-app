@@ -6,16 +6,15 @@ source.dir = .
 source.include_exts = py,png,jpg,kv,atlas,json,ttf
 source.exclude_patterns = server.py,requirements.txt,Procfile,football.db,user_data.json,__pycache__,venv,.git,.github
 version = 0.1
-requirements = python3,kivy,kivymd,pillow,requests,urllib3
+requirements = python3,kivy==2.2.1,kivymd==1.2.0,pillow,requests,urllib3
 orientation = portrait
 fullscreen = 0
 android.permissions = INTERNET
-android.archs = arm64-v8a, armeabi-v7a
+android.archs = arm64-v8a
 android.api = 33
 android.minapi = 21
 android.ndk = 25b
-android.build_tools_version = 34.0.0
-android.sdk_path = /usr/local/lib/android/sdk
+android.build_tools_version = 33.0.2
 android.accept_sdk_license = True
 icon.filename = %(source.dir)s/images/icon.png
 
