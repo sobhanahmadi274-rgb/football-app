@@ -22,7 +22,6 @@ import urllib3
 
 urllib3.disable_warnings()
 
-# فقط روی کامپیوتر سایز پنجره رو تنظیم کن (روی گوشی تمام‌صفحه میشه)
 if platform not in ("android", "ios"):
     Window.size = (400, 750)
 
