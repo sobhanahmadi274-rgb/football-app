@@ -8,22 +8,21 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    container:
+      image: kivy/buildozer:latest
     steps:
       - uses: actions/checkout@v4
 
-      - name: Build with Buildozer
-        uses: ArtemSBulgakov/buildozer-action@v1
-        id: buildozer
-        with:
-          command: buildozer android debug
-          buildozer_version: stable
+      - name: Build APK
+        run: |
+          set -o pipefail
+          buildozer -v android debug 2>&1 | tee buildozer.log
 
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
+      - name: Upload APK and Log
         if: always()
+        uses: actions/upload-artifact@v4
         with:
           name: football-app-apk
           path: |
-            ${{ steps.buildozer.outputs.filename }}
             bin/*.apk
-            buildozer-action.log
+            buildozer.log
